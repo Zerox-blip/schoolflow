@@ -122,7 +122,8 @@ main{position:relative;z-index:2}
 html{min-height:100%;overscroll-behavior:none}
 body{min-height:calc(100vh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 html{background-color:var(--bg)}
-#cover{position:fixed;inset:-240px 0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);color:var(--tx);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s}
+#cover{position:fixed;inset:0 0 -240px 0;z-index:50;background:var(--bg);color:var(--tx);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s}
+#cover .c{position:absolute;left:0;right:0;top:calc(var(--sh,800px)*.44);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px}
 #cover img{width:96px;height:96px;border-radius:24px}
 #cover b{font-size:26px;letter-spacing:-.5px}
 html.boot #cover{opacity:1;visibility:visible;pointer-events:auto;transition:none}
@@ -137,8 +138,8 @@ html.boot #cover{opacity:1;visibility:visible;pointer-events:auto;transition:non
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 </head>
 <body>
-<script>if(navigator.standalone===true)document.documentElement.classList.add("boot")</script>
-<div id="cover" aria-hidden="true"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><b>SchoolFlow</b></div>
+<script>if(navigator.standalone===true){document.documentElement.classList.add("boot");document.documentElement.style.setProperty("--sh",Math.max(screen.width,screen.height)+"px")}</script>
+<div id="cover" aria-hidden="true"><div class="c"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><b>SchoolFlow</b></div></div>
 <div class="aur" aria-hidden="true"><div class="p" style="--k:.12"><i class="b b1"></i></div><div class="p" style="--k:.2"><i class="b b2"></i></div><div class="p" style="--k:.06"><i class="b b3"></i></div><div class="p" style="--k:.16"><i class="b b4"></i></div></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main>
@@ -312,7 +313,7 @@ function renderSet(){
   <div class="card"><div class="ct">Цветовая тема</div><div class="pal">${[["classic","Минимализм","#6366f1","#a855f7"],["ocean","Океан","#0ea5e9","#2563eb"],["sunset","Закат","#f97316","#ec4899"],["forest","Лес","#16a34a","#0d9488"],["sakura","Сакура","#ec4899","#f472b6"],["neon","Неон","#d946ef","#06b6d4"]].map(x=>`<button data-p="${x[0]}" class="${S.pal===x[0]?"on":""}"><i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>${x[1]}</button>`).join("")}</div>
   <div class="sw"><div>Декоративный фон и анимации<small>Выключи, если телефон тормозит или анимации мешают</small></div><input class="tg" type="checkbox" data-fx ${S.fx?"checked":""}></div></div>
   <div class="card"><div class="ct">Новогодний режим</div><div class="sw"><div>Midnight Christmas<small>Снег, северное сияние и плавное появление блоков. В этом режиме оформление всегда тёмное.</small></div><input class="tg" type="checkbox" data-xm ${S.xmas?"checked":""}></div></div>
-  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 17</p>
+  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 18</p>
   `;
 }
 function theme(){const r=document.documentElement;S.xmas?r.setAttribute("data-xmas","1"):r.removeAttribute("data-xmas");LOW?r.setAttribute("data-low","1"):r.removeAttribute("data-low");snow();S.pal==="classic"?r.removeAttribute("data-pal"):r.setAttribute("data-pal",S.pal);S.fx?r.removeAttribute("data-fx"):r.setAttribute("data-fx","0");S.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.theme)}
