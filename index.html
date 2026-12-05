@@ -13,7 +13,7 @@
 :root[data-pal="forest"]{--acc:#16a34a;--acc2:#0d9488;--brk:#22c55e;--brk2:#15803d}
 :root[data-pal="sakura"]{--acc:#ec4899;--acc2:#f472b6;--brk:#f472b6;--brk2:#ec4899}
 :root[data-pal="neon"]{--acc:#d946ef;--acc2:#06b6d4;--brk:#06b6d4;--brk2:#0891b2}
-:root[data-pal]:not([data-fx="0"]) body{background:radial-gradient(900px 520px at 90% -10%,color-mix(in srgb,var(--acc) 24%,transparent),transparent),radial-gradient(760px 520px at -10% 105%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent),var(--bg);background-attachment:fixed}
+:root[data-pal]:not([data-fx="0"]) body{background:radial-gradient(900px 520px at 90% -10%,color-mix(in srgb,var(--acc) 24%,transparent),transparent),radial-gradient(760px 520px at -10% 105%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent),var(--bg)}
 :root[data-fx="0"] *{animation:none!important;transition:none!important}
 .pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-bottom:6px}
 .pal button{border:2px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:16px;padding:10px 6px;font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -100,7 +100,8 @@ main{position:relative;z-index:2}
 @keyframes a3{0%{transform:translate3d(0,0,0) scale(1);opacity:.6}50%{transform:translate3d(24vmax,-14vmax,0) scale(1.15);opacity:1}100%{transform:translate3d(-8vmax,-24vmax,0) scale(1);opacity:.7}}
 @keyframes a4{0%{transform:translate3d(0,0,0);opacity:.5}100%{transform:translate3d(-18vmax,-12vmax,0) scale(1.25);opacity:.9}}
 :root[data-xmas]{--bg:#080d1c;--card:rgba(16,27,56,.8);--tx:#eef4ff;--mu:#93a5cc;--ln:rgba(120,175,255,.2);--sh:0 14px 44px -18px rgba(22,119,255,.6);color-scheme:dark}
-:root[data-xmas] body{background:linear-gradient(180deg,#080d1c 0%,#101a35 100%) fixed!important}
+:root[data-xmas] body{background:none!important}
+:root[data-xmas] .aur{inset:0 0 -240px 0;height:auto;background:linear-gradient(180deg,#080d1c 0%,#101a35 100%)}
 :root[data-xmas]{scroll-behavior:smooth}
 :root[data-xmas] main{max-width:1000px}
 :root[data-xmas] h2{font-size:clamp(30px,6vw,44px);letter-spacing:-1px;margin:16px 0 22px;background:linear-gradient(90deg,#fff,#65dfff 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -120,8 +121,7 @@ main{position:relative;z-index:2}
 @media (prefers-reduced-motion:reduce){.aur .b{animation:none!important}:root[data-xmas] .rv{transition:none!important}:root[data-xmas] .rv:not(.in){opacity:1;transform:none}:root[data-xmas]{scroll-behavior:auto}}
 html{min-height:100%;overscroll-behavior:none}
 body{min-height:calc(100vh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-nav{transition:opacity .5s ease}
-html.boot nav{opacity:0;transition:none;pointer-events:none}
+html{background-color:var(--bg)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
@@ -306,7 +306,7 @@ function renderSet(){
   <div class="card"><div class="ct">Цветовая тема</div><div class="pal">${[["classic","Минимализм","#6366f1","#a855f7"],["ocean","Океан","#0ea5e9","#2563eb"],["sunset","Закат","#f97316","#ec4899"],["forest","Лес","#16a34a","#0d9488"],["sakura","Сакура","#ec4899","#f472b6"],["neon","Неон","#d946ef","#06b6d4"]].map(x=>`<button data-p="${x[0]}" class="${S.pal===x[0]?"on":""}"><i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>${x[1]}</button>`).join("")}</div>
   <div class="sw"><div>Декоративный фон и анимации<small>Выключи, если телефон тормозит или анимации мешают</small></div><input class="tg" type="checkbox" data-fx ${S.fx?"checked":""}></div></div>
   <div class="card"><div class="ct">Новогодний режим</div><div class="sw"><div>Midnight Christmas<small>Снег, северное сияние и плавное появление блоков. В этом режиме оформление всегда тёмное.</small></div><input class="tg" type="checkbox" data-xm ${S.xmas?"checked":""}></div></div>
-  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 13</p>
+  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 16</p>
   `;
 }
 function theme(){const r=document.documentElement;S.xmas?r.setAttribute("data-xmas","1"):r.removeAttribute("data-xmas");LOW?r.setAttribute("data-low","1"):r.removeAttribute("data-low");snow();S.pal==="classic"?r.removeAttribute("data-pal"):r.setAttribute("data-pal",S.pal);S.fx?r.removeAttribute("data-fx"):r.setAttribute("data-fx","0");S.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.theme)}
@@ -380,7 +380,6 @@ function snow(){const on=S.xmas&&S.fx&&!document.hidden&&!REDUCE;
 size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
-if(navigator.standalone===true){const de=document.documentElement;let bt;const boot=()=>{de.classList.add("boot");clearTimeout(bt);bt=setTimeout(()=>de.classList.remove("boot"),2000)};boot();document.addEventListener("visibilitychange",()=>{if(!document.hidden)boot()});addEventListener("pageshow",boot)}
 theme();go("home",true);setInterval(tick,1000);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
