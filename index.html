@@ -120,6 +120,8 @@ main{position:relative;z-index:2}
 @media (prefers-reduced-motion:reduce){.aur .b{animation:none!important}:root[data-xmas] .rv{transition:none!important}:root[data-xmas] .rv:not(.in){opacity:1;transform:none}:root[data-xmas]{scroll-behavior:auto}}
 html{min-height:100%;overscroll-behavior:none}
 body{min-height:calc(100vh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+nav{transition:opacity .45s ease}
+html.boot nav{opacity:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
@@ -377,7 +379,8 @@ function snow(){const on=S.xmas&&S.fx&&!document.hidden&&!REDUCE;
 size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
-theme();go("home");setInterval(tick,1000);
+if(navigator.standalone===true){document.documentElement.classList.add("boot");setTimeout(()=>document.documentElement.classList.remove("boot"),1800)}
+theme();go("home",true);setInterval(tick,1000);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
