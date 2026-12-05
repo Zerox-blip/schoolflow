@@ -118,6 +118,8 @@ main{position:relative;z-index:2}
 :root[data-xmas] .rv:not(.in){opacity:0;transform:translateY(34px) scale(.985)}
 @media(min-width:0px){:root[data-xmas] .rv:nth-child(4n+2){--d:80ms}:root[data-xmas] .rv:nth-child(4n+3){--d:160ms}:root[data-xmas] .rv:nth-child(4n){--d:240ms}}
 @media (prefers-reduced-motion:reduce){.aur .b{animation:none!important}:root[data-xmas] .rv{transition:none!important}:root[data-xmas] .rv:not(.in){opacity:1;transform:none}:root[data-xmas]{scroll-behavior:auto}}
+html{min-height:100%;overscroll-behavior:none}
+body{min-height:calc(100vh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh + 1px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
