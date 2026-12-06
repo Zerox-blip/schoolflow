@@ -127,6 +127,7 @@ html{background-color:var(--bg)}
 #cover img{width:96px;height:96px;border-radius:24px}
 #cover b{font-size:26px;letter-spacing:-.5px}
 html.boot #cover{opacity:1;visibility:visible;pointer-events:auto;transition:none}
+html.boot nav,html.boot main,html.boot .aur,html.boot #snow{visibility:hidden}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
@@ -313,7 +314,7 @@ function renderSet(){
   <div class="card"><div class="ct">Цветовая тема</div><div class="pal">${[["classic","Минимализм","#6366f1","#a855f7"],["ocean","Океан","#0ea5e9","#2563eb"],["sunset","Закат","#f97316","#ec4899"],["forest","Лес","#16a34a","#0d9488"],["sakura","Сакура","#ec4899","#f472b6"],["neon","Неон","#d946ef","#06b6d4"]].map(x=>`<button data-p="${x[0]}" class="${S.pal===x[0]?"on":""}"><i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>${x[1]}</button>`).join("")}</div>
   <div class="sw"><div>Декоративный фон и анимации<small>Выключи, если телефон тормозит или анимации мешают</small></div><input class="tg" type="checkbox" data-fx ${S.fx?"checked":""}></div></div>
   <div class="card"><div class="ct">Новогодний режим</div><div class="sw"><div>Midnight Christmas<small>Снег, северное сияние и плавное появление блоков. В этом режиме оформление всегда тёмное.</small></div><input class="tg" type="checkbox" data-xm ${S.xmas?"checked":""}></div></div>
-  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 18</p>
+  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 19</p>
   `;
 }
 function theme(){const r=document.documentElement;S.xmas?r.setAttribute("data-xmas","1"):r.removeAttribute("data-xmas");LOW?r.setAttribute("data-low","1"):r.removeAttribute("data-low");snow();S.pal==="classic"?r.removeAttribute("data-pal"):r.setAttribute("data-pal",S.pal);S.fx?r.removeAttribute("data-fx"):r.setAttribute("data-fx","0");S.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.theme)}
