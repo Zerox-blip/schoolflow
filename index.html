@@ -61,7 +61,8 @@ h2{margin:6px 0 14px;font-size:24px}
 input[type=text],input[type=time]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;min-width:0}
 input[type=text]{flex:1}
 input:focus{outline:2px solid var(--acc)}
-.gap{margin:0 0 8px 32px;border:1px dashed var(--ln);border-left:6px solid var(--brk);border-radius:14px;padding:7px 12px;color:var(--mu);font-size:14px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.gap{margin:0 0 8px 32px;border:1px dashed var(--ln);border-left:6px solid var(--brk);border-radius:14px;padding:7px 10px;color:var(--mu);font-size:13px;display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}
+.gap span{white-space:nowrap}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--ln);gap:12px}
 .sw:last-child{border:0}.sw small{display:block;color:var(--mu)}
 .tg{appearance:none;width:50px;height:30px;border-radius:30px;background:var(--ln);position:relative;cursor:pointer;transition:.25s;flex:none;border:0}
@@ -112,7 +113,7 @@ main{position:relative;z-index:2}
 :root[data-xmas] .it.brk{background:transparent}
 :root[data-xmas] .st{background:rgba(8,13,28,.5)}
 :root[data-xmas] .days{gap:22px}
-:root[data-xmas] .hero{position:relative;overflow:hidden;padding:44px 28px;min-height:min(62vh,520px);display:flex;flex-direction:column;justify-content:center;margin-bottom:24px;border-radius:34px;box-shadow:0 22px 60px -26px var(--c1),inset 0 0 0 1px rgba(255,255,255,.14)}
+:root[data-xmas] .hero{position:relative;overflow:hidden;padding:26px 22px;margin-bottom:18px;border-radius:34px;box-shadow:0 22px 60px -26px var(--c1),inset 0 0 0 1px rgba(255,255,255,.14)}
 :root[data-xmas] .hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(620px 240px at 85% -15%,rgba(255,255,255,.28),transparent 60%)}
 :root[data-xmas] nav{background:rgba(9,16,36,.92);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(101,223,255,.18)}
 :root[data-xmas] .rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
@@ -314,7 +315,7 @@ function renderSet(){
   <div class="card"><div class="ct">Цветовая тема</div><div class="pal">${[["classic","Минимализм","#6366f1","#a855f7"],["ocean","Океан","#0ea5e9","#2563eb"],["sunset","Закат","#f97316","#ec4899"],["forest","Лес","#16a34a","#0d9488"],["sakura","Сакура","#ec4899","#f472b6"],["neon","Неон","#d946ef","#06b6d4"]].map(x=>`<button data-p="${x[0]}" class="${S.pal===x[0]?"on":""}"><i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>${x[1]}</button>`).join("")}</div>
   <div class="sw"><div>Декоративный фон и анимации<small>Выключи, если телефон тормозит или анимации мешают</small></div><input class="tg" type="checkbox" data-fx ${S.fx?"checked":""}></div></div>
   <div class="card"><div class="ct">Новогодний режим</div><div class="sw"><div>Midnight Christmas<small>Снег, северное сияние и плавное появление блоков. В этом режиме оформление всегда тёмное.</small></div><input class="tg" type="checkbox" data-xm ${S.xmas?"checked":""}></div></div>
-  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 19</p>
+  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 21</p>
   `;
 }
 function theme(){const r=document.documentElement;S.xmas?r.setAttribute("data-xmas","1"):r.removeAttribute("data-xmas");LOW?r.setAttribute("data-low","1"):r.removeAttribute("data-low");snow();S.pal==="classic"?r.removeAttribute("data-pal"):r.setAttribute("data-pal",S.pal);S.fx?r.removeAttribute("data-fx"):r.setAttribute("data-fx","0");S.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.theme)}
