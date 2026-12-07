@@ -129,6 +129,14 @@ html{background-color:var(--bg)}
 #cover b{font-size:26px;letter-spacing:-.5px}
 html.boot #cover{opacity:1;visibility:visible;pointer-events:auto;transition:none}
 html.boot nav,html.boot main,html.boot .aur,html.boot #snow{visibility:hidden}
+@keyframes slr{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes sll{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.view.on.sl{animation:slr .32s ease}.view.on.sr{animation:sll .32s ease}
+.news{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;z-index:60;padding:14px 46px 14px 16px;border-radius:20px;background:color-mix(in srgb,var(--card) 84%,transparent);color:var(--tx);border:1px solid var(--ln);box-shadow:var(--sh);font-size:14px;line-height:1.4;opacity:0;transform:translateY(-14px);transition:opacity .4s ease,transform .4s ease}
+.news.on{opacity:1;transform:none}
+.news b{display:block;font-size:15px;margin-bottom:6px}
+.news ul{margin:0;padding-left:18px}.news li{margin:3px 0}
+.news .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(127,140,180,.25);color:var(--tx);font-size:20px;line-height:1;cursor:pointer;padding:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
@@ -159,9 +167,9 @@ const DAYS=["Понедельник","Вторник","Среда","Четвер
 const DB=[["08:00","08:45"],["08:55","09:40"],["09:50","10:35"],["10:50","11:35"],["11:55","12:40"],["13:00","13:45"],["13:55","14:40"],["14:50","15:35"],["15:40","16:25"]];
 const DS=[["","","","Литовский","Английский","Физра","Русский","Русский","География"],["","Химия","Химия","Рисование","Литовский","Литовский","Информатика","Труды","Труды"],["История","Математика","Английский","Математика","Литовский","Литовский","Физра","Пилетишкумас",""],["","Биология","Математика","Математика","Русский","Физика","Математика","Экономика","Этика"],["","Английский","Русский","Физика","Gyvenimo įgūdžiai","История","Музыка","",""]];
 const clone=o=>JSON.parse(JSON.stringify(o));
-let S={bells:clone(DB),sched:clone(DS),theme:"auto",pal:"classic",fx:true,xmas:true,n:{on:true,five:true,two:true,day:true}};
-try{const r=localStorage.getItem("schoolflow.v2");if(r){const p=JSON.parse(r);if(p.theme)S.theme=p.theme;if(p.pal)S.pal=p.pal;if(typeof p.fx==='boolean')S.fx=p.fx;if(typeof p.xmas==='boolean')S.xmas=p.xmas;S.n=Object.assign(S.n,p.n||{})}}catch(e){}
-const save=()=>{try{localStorage.setItem("schoolflow.v2",JSON.stringify({theme:S.theme,pal:S.pal,fx:S.fx,xmas:S.xmas,n:S.n}))}catch(e){}};
+let S={bells:clone(DB),sched:clone(DS),theme:"auto",pal:"classic",fx:true,xmas:true,swipe:false,seen:"",n:{on:true,five:true,two:true,day:true}};
+try{const r=localStorage.getItem("schoolflow.v2");if(r){const p=JSON.parse(r);if(p.theme)S.theme=p.theme;if(p.pal)S.pal=p.pal;if(typeof p.fx==='boolean')S.fx=p.fx;if(typeof p.xmas==='boolean')S.xmas=p.xmas;if(typeof p.swipe==='boolean')S.swipe=p.swipe;if(typeof p.seen==='string')S.seen=p.seen;S.n=Object.assign(S.n,p.n||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem("schoolflow.v2",JSON.stringify({theme:S.theme,pal:S.pal,fx:S.fx,xmas:S.xmas,swipe:S.swipe,seen:S.seen,n:S.n}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
@@ -310,12 +318,12 @@ function morph(el,html){const t=document.createElement("template");t.innerHTML=h
 function renderSet(){
   const n=S.n,perm=("Notification"in window)?Notification.permission:"недоступно";
   const sw=(k,t,s)=>`<div class="sw"><div>${t}<small>${s}</small></div><input class="tg" type="checkbox" data-n="${k}" ${n[k]?"checked":""} ${k!=="on"&&!n.on?"disabled":""}></div>`;
-  $("v-set").innerHTML=`<h2>Настройки</h2><div class="card"><div class="ct">Уведомления</div>${sw("on","Уведомления","Главный переключатель")}${sw("five","За 5 минут до урока","Предупредим заранее")}${sw("two","За 2 минуты до звонка с перемены","Чтобы успеть вернуться в класс")}${sw("day","Перед началом учебного дня","За 30 минут до первого урока")}<div style="color:var(--mu);font-size:13px;margin-top:8px">Системные уведомления: ${perm==="granted"?"разрешены":perm==="denied"?"запрещены в браузере":"не включены"}. Напоминания также появляются внутри приложения, пока оно открыто.</div><button class="btn" id="perm">Разрешить уведомления</button><button class="btn g" id="test">Проверить</button></div>
+  $("v-set").innerHTML=`<h2>Настройки</h2><div class="card"><div class="ct">Управление</div><div class="sw"><div>Свайп между разделами<small>Листай влево и вправо, чтобы переключать разделы</small></div><input class="tg" type="checkbox" data-sw ${S.swipe?"checked":""}></div></div>
   <div class="card"><div class="ct">Режим</div><div class="seg" id="seg">${[["auto","Авто"],["light","Светлая"],["dark","Тёмная"]].map(x=>`<button data-t="${x[0]}" class="${S.theme===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
   <div class="card"><div class="ct">Цветовая тема</div><div class="pal">${[["classic","Минимализм","#6366f1","#a855f7"],["ocean","Океан","#0ea5e9","#2563eb"],["sunset","Закат","#f97316","#ec4899"],["forest","Лес","#16a34a","#0d9488"],["sakura","Сакура","#ec4899","#f472b6"],["neon","Неон","#d946ef","#06b6d4"]].map(x=>`<button data-p="${x[0]}" class="${S.pal===x[0]?"on":""}"><i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>${x[1]}</button>`).join("")}</div>
   <div class="sw"><div>Декоративный фон и анимации<small>Выключи, если телефон тормозит или анимации мешают</small></div><input class="tg" type="checkbox" data-fx ${S.fx?"checked":""}></div></div>
   <div class="card"><div class="ct">Новогодний режим</div><div class="sw"><div>Midnight Christmas<small>Снег, северное сияние и плавное появление блоков. В этом режиме оформление всегда тёмное.</small></div><input class="tg" type="checkbox" data-xm ${S.xmas?"checked":""}></div></div>
-  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия 21</p>
+  <p style="text-align:center;color:var(--mu);font-size:12px;margin:6px 0 0">SchoolFlow · версия ${APPV}</p>
   `;
 }
 function theme(){const r=document.documentElement;S.xmas?r.setAttribute("data-xmas","1"):r.removeAttribute("data-xmas");LOW?r.setAttribute("data-low","1"):r.removeAttribute("data-low");snow();S.pal==="classic"?r.removeAttribute("data-pal"):r.setAttribute("data-pal",S.pal);S.fx?r.removeAttribute("data-fx"):r.setAttribute("data-fx","0");S.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.theme)}
@@ -323,7 +331,8 @@ function theme(){const r=document.documentElement;S.xmas?r.setAttribute("data-xm
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),6000)}
 function notify(m){toast(m);try{if("Notification"in window&&Notification.permission==="granted")new Notification("SchoolFlow",{body:m})}catch(e){}}
 const fired=new Set();
-function checkNotif(st,now){
+function checkNotif(st,now){return;//уведомления временно отключены
+
   if(!S.n.on||!st.ev.length)return;
   const key=now.toDateString(),t=st.t,hit=(k,target,msg)=>{if(t>=target&&t<target+20&&!fired.has(key+k)){fired.add(key+k);notify(msg)}};
   if(S.n.day)hit("d",st.ev[0].s-1800,`Через 30 минут начнётся учебный день. Первый урок: ${st.ev[0].name}`);
@@ -352,6 +361,7 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.d!==undefined){S.sched[+t.dataset.d][+t.dataset.i]=t.value;save()}
   if(t.dataset.b!==undefined){S.bells[+t.dataset.b][+t.dataset.k]=t.value;save()}});
 document.addEventListener("change",e=>{const t=e.target;
+  if(t.hasAttribute("data-sw")){S.swipe=t.checked;save()}
   if(t.hasAttribute("data-xm")){S.xmas=t.checked;theme();save();renderSet()}
   if(t.hasAttribute("data-fx")){S.fx=t.checked;theme();save();renderSet()}
   if(t.dataset.b!==undefined)renderBells();
@@ -389,7 +399,20 @@ function snow(){const on=S.xmas&&S.fx&&!document.hidden&&!REDUCE;
 size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
-if(navigator.standalone===true){const de=document.documentElement;let bt;const boot=ms=>{de.classList.add("boot");clearTimeout(bt);bt=setTimeout(()=>de.classList.remove("boot"),ms)};boot(1900);document.addEventListener("visibilitychange",()=>{if(!document.hidden)boot(1500)});addEventListener("pageshow",e=>{if(e.persisted)boot(1500)})}
+if(navigator.standalone===true){setTimeout(()=>document.documentElement.classList.remove("boot"),1900)}
+const APPV="22";
+const NEWS=["Свайп влево и вправо между разделами: включается в настройках, по умолчанию выключен","Заставка показывается только при новом запуске приложения","Уведомления пока отключены и вернутся позже","Это окно: оно появляется после каждого обновления"];
+function showNews(){if(S.seen===APPV)return;const d=document.createElement("div");d.className="news";d.setAttribute("role","status");
+  d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><b>Что нового в версии ${APPV}</b><ul>${NEWS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  d.querySelector(".x").onclick=()=>{S.seen=APPV;save();d.classList.remove("on");setTimeout(()=>d.remove(),450)};
+  document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")))}
+setTimeout(showNews,navigator.standalone===true?2400:800);
+const ORDER=["home","today","week","bells","hol","set"];let swX=0,swY=0,swT=0,swOk=false;
+document.addEventListener("touchstart",e=>{if(!S.swipe||document.documentElement.classList.contains("boot")||e.touches.length!==1){swOk=false;return}const t=e.touches[0];swX=t.clientX;swY=t.clientY;swT=Date.now();swOk=true},{passive:true});
+document.addEventListener("touchend",e=>{if(!swOk)return;swOk=false;const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-swT>700)return;
+  const n=ORDER.indexOf(view)+(dx<0?1:-1);if(n<0||n>=ORDER.length)return;
+  go(ORDER[n]);const el=$("v-"+ORDER[n]);el.classList.add(dx<0?"sl":"sr");setTimeout(()=>el.classList.remove("sl","sr"),400)},{passive:true});
 theme();go("home",true);setInterval(tick,1000);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
