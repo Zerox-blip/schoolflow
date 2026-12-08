@@ -24,7 +24,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s}
 main{max-width:980px;margin:0 auto;padding:18px 16px 110px}
 .view{display:none;animation:in .35s ease}.view.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes in{from{opacity:0;transform:translate(var(--ix,0px),var(--iy,8px))}to{opacity:1;transform:none}}
 h2{margin:6px 0 14px;font-size:24px}
 .card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--sh);margin-bottom:14px;border:1px solid var(--ln)}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
@@ -104,16 +104,14 @@ main{position:relative;z-index:2}
 :root[data-xmas] body{background:none!important}
 :root[data-xmas] .aur{inset:0 0 -240px 0;height:auto;background:linear-gradient(180deg,#080d1c 0%,#101a35 100%)}
 :root[data-xmas]{scroll-behavior:smooth}
-:root[data-xmas] main{max-width:1000px}
-:root[data-xmas] h2{font-size:clamp(30px,6vw,44px);letter-spacing:-1px;margin:16px 0 22px;background:linear-gradient(90deg,#fff,#65dfff 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-xmas] .card{padding:26px 24px;border-radius:30px;margin-bottom:24px;border-color:rgba(101,223,255,.2);box-shadow:var(--sh),0 0 28px -8px rgba(101,223,255,.2)}
+:root[data-xmas] h2{background:linear-gradient(90deg,#fff,#65dfff 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-xmas] .card{border-color:rgba(101,223,255,.2);box-shadow:var(--sh),0 0 28px -8px rgba(101,223,255,.2)}
 
 :root[data-xmas] .it{background:var(--card)}
 
 :root[data-xmas] .it.brk{background:transparent}
 :root[data-xmas] .st{background:rgba(8,13,28,.5)}
-:root[data-xmas] .days{gap:22px}
-:root[data-xmas] .hero{position:relative;overflow:hidden;padding:26px 22px;margin-bottom:18px;border-radius:34px;box-shadow:0 22px 60px -26px var(--c1),inset 0 0 0 1px rgba(255,255,255,.14)}
+:root[data-xmas] .hero{position:relative;overflow:hidden;box-shadow:0 22px 60px -26px var(--c1),inset 0 0 0 1px rgba(255,255,255,.14)}
 :root[data-xmas] .hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(620px 240px at 85% -15%,rgba(255,255,255,.28),transparent 60%)}
 :root[data-xmas] nav{background:rgba(9,16,36,.92);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(101,223,255,.18)}
 :root[data-xmas] .rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
@@ -129,9 +127,6 @@ html{background-color:var(--bg)}
 #cover b{font-size:26px;letter-spacing:-.5px}
 html.boot #cover{opacity:1;visibility:visible;pointer-events:auto;transition:none}
 html.boot nav,html.boot main,html.boot .aur,html.boot #snow{visibility:hidden}
-@keyframes slr{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
-@keyframes sll{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
-.view.on.sl{animation:slr .32s ease}.view.on.sr{animation:sll .32s ease}
 .news{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;z-index:60;padding:14px 46px 14px 16px;border-radius:20px;background:color-mix(in srgb,var(--card) 93%,transparent);color:var(--tx);border:1px solid var(--ln);box-shadow:var(--sh);font-size:14px;line-height:1.4;opacity:0;transform:translateY(-14px);transition:opacity .4s ease,transform .4s ease}
 .news.on{opacity:1;transform:none}
 .news b{display:block;font-size:15px;margin-bottom:6px}
@@ -400,8 +395,8 @@ size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
 if(navigator.standalone===true){setTimeout(()=>document.documentElement.classList.remove("boot"),1900)}
-const APPV="22",NEWS_SINCE="22";
-const NEWS=["Свайп влево и вправо между разделами: включается в настройках, по умолчанию выключен","Заставка показывается только при новом запуске приложения, а не при возврате из других вкладок","Уведомления временно отключены и вернутся позже","Новая плашка «Что нового»: после каждого обновления она показывает список изменений и закрывается крестиком"];
+const APPV="22.1",NEWS_SINCE="22";
+const NEWS=["Исправлена дёрганая анимация при свайпе между разделами","Размеры блоков в новогоднем режиме теперь такие же, как в обычном: страница не прыгает при переключении"];
 function showNews(){if(S.seen===APPV)return;const d=document.createElement("div");d.className="news";d.setAttribute("role","status");
   d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><b>Что нового в версии ${APPV}</b><ul>${NEWS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   d.querySelector(".x").onclick=()=>{S.seen=APPV;save();d.classList.remove("on");setTimeout(()=>d.remove(),450)};
@@ -414,7 +409,7 @@ document.addEventListener("touchstart",e=>{if(!S.swipe||document.documentElement
 document.addEventListener("touchend",e=>{if(!swOk)return;swOk=false;const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-swT>700)return;
   const n=ORDER.indexOf(view)+(dx<0?1:-1);if(n<0||n>=ORDER.length)return;
-  go(ORDER[n]);const el=$("v-"+ORDER[n]);el.classList.add(dx<0?"sl":"sr");setTimeout(()=>el.classList.remove("sl","sr"),400)},{passive:true});
+  const el=$("v-"+ORDER[n]);el.style.setProperty("--ix",(dx<0?28:-28)+"px");el.style.setProperty("--iy","0px");window.scrollTo({top:0,behavior:"instant"});go(ORDER[n],true);setTimeout(()=>{el.style.removeProperty("--ix");el.style.removeProperty("--iy")},700)},{passive:true});
 theme();go("home",true);setInterval(tick,1000);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
