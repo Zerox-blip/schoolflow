@@ -23,7 +23,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s}
 main{max-width:980px;margin:0 auto;padding:18px 16px 110px}
-.view{display:none;animation:in .35s ease}.view.on{display:block}
+.view{display:none;animation:in var(--ad,.35s) ease}.view.on{display:block}
 @keyframes in{from{opacity:0;transform:translate(var(--ix,0px),var(--iy,8px))}to{opacity:1;transform:none}}
 h2{margin:6px 0 14px;font-size:24px}
 .card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--sh);margin-bottom:14px;border:1px solid var(--ln)}
@@ -132,6 +132,8 @@ html.boot nav,html.boot main,html.boot .aur,html.boot #snow{visibility:hidden}
 .news b{display:block;font-size:15px;margin-bottom:6px}
 .news ul{margin:0;padding-left:18px}.news li{margin:3px 0}
 .news .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(127,140,180,.25);color:var(--tx);font-size:20px;line-height:1;cursor:pointer;padding:0}
+main{overflow-x:clip}
+body{overflow-x:hidden}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
@@ -162,9 +164,9 @@ const DAYS=["Понедельник","Вторник","Среда","Четвер
 const DB=[["08:00","08:45"],["08:55","09:40"],["09:50","10:35"],["10:50","11:35"],["11:55","12:40"],["13:00","13:45"],["13:55","14:40"],["14:50","15:35"],["15:40","16:25"]];
 const DS=[["","","","Литовский","Английский","Физра","Русский","Русский","География"],["","Химия","Химия","Рисование","Литовский","Литовский","Информатика","Труды","Труды"],["История","Математика","Английский","Математика","Литовский","Литовский","Физра","Пилетишкумас",""],["","Биология","Математика","Математика","Русский","Физика","Математика","Экономика","Этика"],["","Английский","Русский","Физика","Gyvenimo įgūdžiai","История","Музыка","",""]];
 const clone=o=>JSON.parse(JSON.stringify(o));
-let S={bells:clone(DB),sched:clone(DS),theme:"auto",pal:"classic",fx:true,xmas:true,swipe:false,seen:"",n:{on:true,five:true,two:true,day:true}};
-let FRESH=false;try{const r=localStorage.getItem("schoolflow.v2");if(!r)FRESH=true;if(r){const p=JSON.parse(r);if(p.theme)S.theme=p.theme;if(p.pal)S.pal=p.pal;if(typeof p.fx==='boolean')S.fx=p.fx;if(typeof p.xmas==='boolean')S.xmas=p.xmas;if(typeof p.swipe==='boolean')S.swipe=p.swipe;if(typeof p.seen==='string')S.seen=p.seen;S.n=Object.assign(S.n,p.n||{})}}catch(e){}
-const save=()=>{try{localStorage.setItem("schoolflow.v2",JSON.stringify({theme:S.theme,pal:S.pal,fx:S.fx,xmas:S.xmas,swipe:S.swipe,seen:S.seen,n:S.n}))}catch(e){}};
+let S={bells:clone(DB),sched:clone(DS),theme:"auto",pal:"classic",fx:true,xmas:true,swipe:false,news:true,seen:"",n:{on:true,five:true,two:true,day:true}};
+let FRESH=false;try{const r=localStorage.getItem("schoolflow.v2");if(!r)FRESH=true;if(r){const p=JSON.parse(r);if(p.theme)S.theme=p.theme;if(p.pal)S.pal=p.pal;if(typeof p.fx==='boolean')S.fx=p.fx;if(typeof p.xmas==='boolean')S.xmas=p.xmas;if(typeof p.swipe==='boolean')S.swipe=p.swipe;if(typeof p.news==='boolean')S.news=p.news;if(typeof p.seen==='string')S.seen=p.seen;S.n=Object.assign(S.n,p.n||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem("schoolflow.v2",JSON.stringify({theme:S.theme,pal:S.pal,fx:S.fx,xmas:S.xmas,swipe:S.swipe,news:S.news,seen:S.seen,n:S.n}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
@@ -313,7 +315,7 @@ function morph(el,html){const t=document.createElement("template");t.innerHTML=h
 function renderSet(){
   const n=S.n,perm=("Notification"in window)?Notification.permission:"недоступно";
   const sw=(k,t,s)=>`<div class="sw"><div>${t}<small>${s}</small></div><input class="tg" type="checkbox" data-n="${k}" ${n[k]?"checked":""} ${k!=="on"&&!n.on?"disabled":""}></div>`;
-  $("v-set").innerHTML=`<h2>Настройки</h2><div class="card"><div class="ct">Управление</div><div class="sw"><div>Свайп между разделами<small>Листай влево и вправо, чтобы переключать разделы</small></div><input class="tg" type="checkbox" data-sw ${S.swipe?"checked":""}></div></div>
+  $("v-set").innerHTML=`<h2>Настройки</h2><div class="card"><div class="ct">Управление</div><div class="sw"><div>Свайп между разделами<small>Листай влево и вправо, чтобы переключать разделы</small></div><input class="tg" type="checkbox" data-sw ${S.swipe?"checked":""}></div><div class="sw"><div>Показывать, что нового<small>Плашка со списком изменений после обновления</small></div><input class="tg" type="checkbox" data-nw ${S.news?"checked":""}></div></div>
   <div class="card"><div class="ct">Режим</div><div class="seg" id="seg">${[["auto","Авто"],["light","Светлая"],["dark","Тёмная"]].map(x=>`<button data-t="${x[0]}" class="${S.theme===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
   <div class="card"><div class="ct">Цветовая тема</div><div class="pal">${[["classic","Минимализм","#6366f1","#a855f7"],["ocean","Океан","#0ea5e9","#2563eb"],["sunset","Закат","#f97316","#ec4899"],["forest","Лес","#16a34a","#0d9488"],["sakura","Сакура","#ec4899","#f472b6"],["neon","Неон","#d946ef","#06b6d4"]].map(x=>`<button data-p="${x[0]}" class="${S.pal===x[0]?"on":""}"><i style="background:linear-gradient(135deg,${x[2]},${x[3]})"></i>${x[1]}</button>`).join("")}</div>
   <div class="sw"><div>Декоративный фон и анимации<small>Выключи, если телефон тормозит или анимации мешают</small></div><input class="tg" type="checkbox" data-fx ${S.fx?"checked":""}></div></div>
@@ -357,6 +359,7 @@ document.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.b!==undefined){S.bells[+t.dataset.b][+t.dataset.k]=t.value;save()}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.hasAttribute("data-sw")){S.swipe=t.checked;save()}
+  if(t.hasAttribute("data-nw")){S.news=t.checked;save()}
   if(t.hasAttribute("data-xm")){S.xmas=t.checked;theme();save();renderSet()}
   if(t.hasAttribute("data-fx")){S.fx=t.checked;theme();save();renderSet()}
   if(t.dataset.b!==undefined)renderBells();
@@ -373,7 +376,7 @@ const LOW=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory&&naviga
 const REV=new Set();
 const IO=("IntersectionObserver"in window)?new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const n=e.target;n.classList.add("in");if(n.dataset.k)REV.add(n.dataset.k);IO.unobserve(n)}})},{threshold:.1,rootMargin:"0px 0px -5% 0px"}):null;
 function post(v){const el=$("v-"+v);if(!el)return;if(IO)IO.disconnect();
-  el.querySelectorAll(".hero,.card,.tl>.it").forEach((n,i)=>{const k=v+i;n.classList.add("rv");n.dataset.k=k;if(!IO||REV.has(k))n.classList.add("in");else IO.observe(n)})}
+  el.querySelectorAll(".hero,.card,.tl>.it").forEach((n,i)=>{const k=v+i;n.classList.add("rv");n.dataset.k=k;if(!IO||REV.has(k)||document.documentElement.classList.contains("swiping")){n.classList.add("in");REV.add(k)}else IO.observe(n)})}
 const MO=new MutationObserver(ms=>{const seen=new Set();ms.forEach(m=>{const vw=(m.target.nodeType===1?m.target:m.target.parentNode).closest(".view");if(!vw)return;const v=vw.id.slice(2);if(!seen.has(v)){seen.add(v);post(v)}})});
 document.querySelectorAll(".view").forEach(v=>MO.observe(v,{childList:true,subtree:true}));
 const aur=document.querySelector(".aur");let pk=0;
@@ -395,21 +398,40 @@ size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
 if(navigator.standalone===true){setTimeout(()=>document.documentElement.classList.remove("boot"),1900)}
-const APPV="22.1",NEWS_SINCE="22";
-const NEWS=["Исправлена дёрганая анимация при свайпе между разделами","Размеры блоков в новогоднем режиме теперь такие же, как в обычном: страница не прыгает при переключении"];
-function showNews(){if(S.seen===APPV)return;const d=document.createElement("div");d.className="news";d.setAttribute("role","status");
+const APPV="22.2",NEWS_SINCE="22";
+const NEWS=["Свайп между разделами стал плавным: страница следует за пальцем, а потом плавно сменяется следующей","Исправлена дёрганая анимация при перелистывании","В настройках появился переключатель «Показывать, что нового»"];
+function showNews(){if(S.seen===APPV||!S.news)return;const d=document.createElement("div");d.className="news";d.setAttribute("role","status");
   d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><b>Что нового в версии ${APPV}</b><ul>${NEWS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   d.querySelector(".x").onclick=()=>{S.seen=APPV;save();d.classList.remove("on");setTimeout(()=>d.remove(),450)};
   document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")))}
 if(FRESH&&!S.seen&&APPV!==NEWS_SINCE)S.seen=APPV;
 save();
 setTimeout(showNews,navigator.standalone===true?2400:800);
-const ORDER=["home","today","week","bells","hol","set"];let swX=0,swY=0,swT=0,swOk=false;
-document.addEventListener("touchstart",e=>{if(!S.swipe||document.documentElement.classList.contains("boot")||e.touches.length!==1){swOk=false;return}const t=e.touches[0];swX=t.clientX;swY=t.clientY;swT=Date.now();swOk=true},{passive:true});
-document.addEventListener("touchend",e=>{if(!swOk)return;swOk=false;const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;
-  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-swT>700)return;
-  const n=ORDER.indexOf(view)+(dx<0?1:-1);if(n<0||n>=ORDER.length)return;
-  const el=$("v-"+ORDER[n]);el.style.setProperty("--ix",(dx<0?28:-28)+"px");el.style.setProperty("--iy","0px");window.scrollTo({top:0,behavior:"instant"});go(ORDER[n],true);setTimeout(()=>{el.style.removeProperty("--ix");el.style.removeProperty("--iy")},700)},{passive:true});
+const ORDER=["home","today","week","bells","hol","set"];
+const de=document.documentElement;let sw=null;
+const swEdge=dx=>{const n=ORDER.indexOf(view)+(dx<0?1:-1);return n<0||n>=ORDER.length};
+document.addEventListener("touchstart",e=>{sw=null;if(!S.swipe||de.classList.contains("boot")||e.touches.length!==1)return;
+  const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),drag:false,dx:0,el:$("v-"+view)}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+  if(!sw.drag){
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}
+    if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){sw.drag=true;sw.el.style.willChange="transform,opacity"}else return}
+  e.preventDefault();
+  const x=dx*(swEdge(dx)?.25:1);sw.dx=dx;
+  sw.el.style.transform=`translate3d(${x}px,0,0)`;sw.el.style.opacity=String(1-Math.min(Math.abs(x)/(innerWidth*1.2),.5))},{passive:false});
+function swDone(e){if(!sw)return;const s=sw;sw=null;if(!s.drag)return;
+  const ct=e&&e.changedTouches&&e.changedTouches[0],dx=ct?ct.clientX-s.x:s.dx,dt=Math.max(1,Date.now()-s.t),v=dx/dt,W=innerWidth,el=s.el,edge=swEdge(dx);
+  const commit=!edge&&(Math.abs(dx)>W*.28||(Math.abs(v)>.5&&Math.abs(dx)>60));
+  const from=`translate3d(${edge?dx*.25:dx}px,0,0)`,op=el.style.opacity||"1";
+  el.style.transform="";el.style.opacity="";el.style.willChange="";
+  if(!commit){el.animate([{transform:from,opacity:op},{transform:"translate3d(0,0,0)",opacity:1}],{duration:220,easing:"cubic-bezier(.2,.8,.2,1)"});return}
+  const dir=dx<0?1:-1,n=ORDER[ORDER.indexOf(view)+dir];
+  const out=el.animate([{transform:from,opacity:op},{transform:`translate3d(${-dir*W*.6}px,0,0)`,opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"});
+  out.onfinish=()=>{const nx=$("v-"+n);de.classList.add("swiping");nx.style.setProperty("--ad","0s");
+    window.scrollTo({top:0,behavior:"instant"});go(n,true);out.cancel();
+    nx.animate([{transform:`translate3d(${dir*W*.18}px,0,0)`,opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});
+    setTimeout(()=>{nx.style.removeProperty("--ad");de.classList.remove("swiping")},1200)}}
+document.addEventListener("touchend",swDone,{passive:true});document.addEventListener("touchcancel",swDone,{passive:true});
 theme();go("home",true);setInterval(tick,1000);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
