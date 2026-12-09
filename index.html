@@ -398,8 +398,8 @@ size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
 if(navigator.standalone===true){setTimeout(()=>document.documentElement.classList.remove("boot"),1900)}
-const APPV="22.2",NEWS_SINCE="22";
-const NEWS=["Свайп между разделами стал плавным: страница следует за пальцем, а потом плавно сменяется следующей","Исправлена дёрганая анимация при перелистывании","В настройках появился переключатель «Показывать, что нового»"];
+const APPV="22.3",NEWS_SINCE="22";
+const NEWS=["Исправлено обновление приложения: новые версии теперь подтягиваются сами, без захода на сайт по ссылке"];
 function showNews(){if(S.seen===APPV||!S.news)return;const d=document.createElement("div");d.className="news";d.setAttribute("role","status");
   d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><b>Что нового в версии ${APPV}</b><ul>${NEWS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   d.querySelector(".x").onclick=()=>{S.seen=APPV;save();d.classList.remove("on");setTimeout(()=>d.remove(),450)};
@@ -434,6 +434,47 @@ function swDone(e){if(!sw)return;const s=sw;sw=null;if(!s.drag)return;
 document.addEventListener("touchend",swDone,{passive:true});document.addEventListener("touchcancel",swDone,{passive:true});
 theme();go("home",true);setInterval(tick,1000);
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>
+(function(){
+  if(!("serviceWorker"in navigator))return;
+  let reg=null,reloading=false,last=0;
+  const reload=()=>{if(reloading)return;reloading=true;location.reload()};
+  // новый service worker взял управление - один раз перезагружаем страницу (не при первой установке)
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)reload()});
+  // страховка: сравниваем версию в version.json (всегда из сети) с версией этой страницы
+  // true, только если версия a строго новее версии b (сравнение по числовым частям: 22.10 > 22.9)
+  const newer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
+    if(x.some(isNaN)||y.some(isNaN))return false;
+    for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
+  async function check(force){
+    const now=Date.now();
+    if(!force&&now-last<20000)return;
+    last=now;
+    try{
+      if(reg)reg.update().catch(()=>{});
+      const r=await fetch("version.json?t="+now,{cache:"no-store"});
+      if(!r.ok)return;
+      const j=await r.json();
+      if(!j||!j.v||!newer(j.v,APPV))return;
+      // не чаще одной попытки в 2 минуты на версию, чтобы не зациклиться, пока GitHub Pages раздаёт старые файлы
+      let k="sf.upd."+j.v,t=0;
+      try{t=+sessionStorage.getItem(k)||0}catch(e){}
+      if(now-t<120000)return;
+      try{sessionStorage.setItem(k,String(now))}catch(e){}
+      try{const ks=await caches.keys();await Promise.all(ks.filter(x=>x.startsWith("schoolflow-")).map(x=>caches.delete(x)))}catch(e){}
+      try{if(reg)await reg.unregister()}catch(e){}
+      reload();
+    }catch(e){}
+  }
+  addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{reg=r;check(true)}).catch(()=>{});
+  });
+  // приложение открыли из фона / вернулись во вкладку / появился интернет
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
+  addEventListener("pageshow",e=>{if(e.persisted)check(true)});
+  addEventListener("online",()=>check(true));
+})();
+</script>
 </body>
 </html>
