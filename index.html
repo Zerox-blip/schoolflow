@@ -162,7 +162,7 @@ body{overflow-x:hidden}
 <script>
 const DAYS=["Понедельник","Вторник","Среда","Четверг","Пятница"];
 const DB=[["08:00","08:45"],["08:55","09:40"],["09:50","10:35"],["10:50","11:35"],["11:55","12:40"],["13:00","13:45"],["13:55","14:40"],["14:50","15:35"],["15:40","16:25"]];
-const DS=[["","","","Литовский","Английский","Физра","Русский","Русский","География"],["","Химия","Химия","Рисование","Литовский","Литовский","Информатика","Труды","Труды"],["История","Математика","Английский","Математика","Литовский","Литовский","Физра","Пилетишкумас",""],["","Биология","Математика","Математика","Русский","Физика","Математика","Экономика","Этика"],["","Английский","Русский","Физика","Gyvenimo įgūdžiai","История","Музыка","",""]];
+const DS=[["","","","Литовский","Английский","Физра","Русский","Русский","География"],["","Химия","Химия","Рисование","Литовский","Литовский","Информатика","Труды","Труды"],["История","Математика","Английский","Математика","Литовский","Литовский","Физра","Пилетишкумас",""],["","Биология","Математика","Математика","Физика","Русский","Математика","Экономика","Этика"],["","Английский","Русский","Физика","Gyvenimo įgūdžiai","История","Музыка","",""]];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S={bells:clone(DB),sched:clone(DS),theme:"auto",pal:"classic",fx:true,xmas:true,swipe:false,news:true,seen:"",n:{on:true,five:true,two:true,day:true}};
 let FRESH=false;try{const r=localStorage.getItem("schoolflow.v2");if(!r)FRESH=true;if(r){const p=JSON.parse(r);if(p.theme)S.theme=p.theme;if(p.pal)S.pal=p.pal;if(typeof p.fx==='boolean')S.fx=p.fx;if(typeof p.xmas==='boolean')S.xmas=p.xmas;if(typeof p.swipe==='boolean')S.swipe=p.swipe;if(typeof p.news==='boolean')S.news=p.news;if(typeof p.seen==='string')S.seen=p.seen;S.n=Object.assign(S.n,p.n||{})}}catch(e){}
@@ -398,8 +398,8 @@ size();
 addEventListener("resize",()=>{size();if(!raf&&S.xmas)paint()});
 document.addEventListener("visibilitychange",snow);
 if(navigator.standalone===true){setTimeout(()=>document.documentElement.classList.remove("boot"),1900)}
-const APPV="22.3",NEWS_SINCE="22";
-const NEWS=["Исправлено обновление приложения: новые версии теперь подтягиваются сами, без захода на сайт по ссылке"];
+const APPV="22.4",NEWS_SINCE="22";
+const NEWS=["В четверг физика и русский язык поменялись местами"];
 function showNews(){if(S.seen===APPV||!S.news)return;const d=document.createElement("div");d.className="news";d.setAttribute("role","status");
   d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><b>Что нового в версии ${APPV}</b><ul>${NEWS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   d.querySelector(".x").onclick=()=>{S.seen=APPV;save();d.classList.remove("on");setTimeout(()=>d.remove(),450)};
